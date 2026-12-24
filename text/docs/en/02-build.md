@@ -31,13 +31,18 @@ cargo clippy -p corvnox-text --all-targets -- -D warnings
 
 ## Tests
 
-- `text/tests/text.rs` exercises multibyte decoding at every split boundary,
+- `text/tests/utf8.rs` exercises multibyte decoding at every split boundary,
   mixed ASCII/multibyte streams, invalid leads/continuations/overlong/surrogate/
-  out-of-range input, recovery after incomplete sequences, widths (ASCII, CJK,
-  fullwidth, emoji, combining, format, ZWJ, VS, regional indicators), cluster
-  joins (combining, ZWJ, VS16, rejected scalars), regional-indicator pairs,
-  table deduplication, and the 64-byte cluster cap.
-- `text/src/tables/width.rs` has a private unit test for sorted, disjoint tables.
+  out-of-range input, and recovery after incomplete sequences.
+- `text/tests/width.rs` checks ASCII/CJK/fullwidth/emoji/format/control widths,
+  keycap/tag/VS zero-width scalars, and emoji-modifier classification.
+- `text/tests/cluster.rs` and `text/tests/sequences.rs` cover combining, ZWJ,
+  VS16/VS15, emoji skin-tone modifiers, keycaps, tag flags, regional-indicator
+  pairs, table deduplication, and the 64-byte UTF-8 cap.
+- `text/tests/deterministic.rs` runs deterministic pseudo-random property-style
+  checks for decoder split invariance and bounded cluster pushes/rejections.
+- `text/src/tables/width.rs` has private unit tests for sorted, disjoint tables
+  and keycap/tag/format/modifier range coverage.
 - Add integration tests in `tests/*.rs` (`mod common;` only for shared helpers)
   and keep the `// SPDX-License-Identifier: GPL-3.0-or-later` header.
 

@@ -16,7 +16,9 @@ ni dependencias de terceros.
   tipados. `#![no_std]`, sin allocator, sin dependencias, sin E/S ni políticas.
 - **`corvnox-text`** (`text/src/lib.rs`): decodificación UTF-8 incremental byte a
   byte, anchos de celda conservadores por rango y clústeres tipo grafema con
-  interning estable. `#![no_std]` con `alloc`; depende solo de `corvnox-types`.
+  interning estable, incluidas reglas de unión de modificadores de emoji,
+  keycaps, etiquetas y ZWJ. `#![no_std]` con `alloc`; depende solo de
+  `corvnox-types`.
 - **`corvnox-vt`** (`vt/src/lib.rs`): parser VT en streaming, acotado e
   independiente del troceado, que emite callbacks mediante `Perform`. No
   mantiene estado de pantalla, no hace E/S y depende solo de `corvnox-text`.
@@ -49,7 +51,8 @@ padre: `docs/en/40-standards/05-code-structure.md`):
   `ErrorCode`, `ProtocolError`, `Result<T>`, `CellPos`, `CellSize`, `PixelRect`,
   `Modifiers`.
 - `corvnox-text`: `Utf8Decoder`, `Utf8Step`, `Cluster`, `ClusterTable`,
-  `char_width`, `is_zero_width`, `is_regional_indicator`.
+  `char_width`, `is_zero_width`, `is_emoji_modifier`,
+  `is_regional_indicator`.
 - `corvnox-vt`: `Parser`, `ParserLimits`, `Params`, `Param`, `Perform`.
 
 Los errores compartidos suben desde `corvnox-types`; `corvnox-text` los usa para

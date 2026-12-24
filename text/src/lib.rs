@@ -18,4 +18,4 @@ pub mod width;
 
 pub use cluster::{Cluster, ClusterTable};
 pub use utf8::{Utf8Decoder, Utf8Step};
-pub use width::{char_width, is_regional_indicator, is_zero_width};
+pub use width::{char_width, is_emoji_modifier, is_regional_indicator, is_zero_width};

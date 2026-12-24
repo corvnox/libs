@@ -31,11 +31,14 @@ and renderer layers can use the width and cluster APIs.
 
 ## Current status
 
-Version `0.1.0`, edition 2024, MSRV 1.100, license `GPL-3.0-or-later`. Tests in
-`text/tests/text.rs` cover UTF-8 split boundaries and invalid inputs, width
-classification, cluster joining, regional-indicator pairs, table deduplication,
-and the 64-byte cluster bound. A unit test in `text/src/tables/width.rs` checks
-sorted, disjoint range tables. The crate is pre-1.0.
+Version `0.1.0`, edition 2024, MSRV 1.100, license `GPL-3.0-or-later`. Integration
+tests in `text/tests/{utf8,width,cluster,sequences,deterministic}.rs` cover UTF-8
+split boundaries and invalid inputs, width classification including emoji
+modifiers/keycaps/tags/VS, cluster joins (combining, ZWJ, VS16/VS15, regional
+indicators, emoji modifiers, byte cap), interning, deterministic split
+invariance, and bounded cluster invariants. Unit tests in
+`text/src/tables/width.rs` check sorted/disjoint and coverage invariants. The
+crate is pre-1.0.
 
 ## License
 

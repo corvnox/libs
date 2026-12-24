@@ -9,6 +9,8 @@
 //! - VS16 changes a width-1 cluster to width 2;
 //! - any scalar following ZWJ extends the cluster, raising width to at least
 //!   2 when that scalar is wide;
+//! - emoji skin-tone modifiers extend an emoji-capable base (or that base plus
+//!   VS16), keep width 2, and may not repeat directly;
 //! - exactly two regional indicators form one width-2 cluster;
 //! - anything else is rejected without modifying the cluster.
 
@@ -18,7 +20,7 @@ use alloc::vec::Vec;
 
 use corvnox_types::{ErrorCode, ProtocolError};
 
-use crate::width::{char_width, is_regional_indicator, is_zero_width};
+use crate::width::{char_width, is_emoji_modifier, is_regional_indicator, is_zero_width};
 
 /// Upper bound on one cluster's UTF-8 byte length (bounded against malicious
 /// combining/ZWJ floods; typical clusters are far smaller).
@@ -87,6 +89,12 @@ impl Cluster {
             return true;
         }
 
+        if is_emoji_modifier(ch) && self.has_emoji_modifier_base() {
+            self.text.push(ch);
+            self.width = 2;
+            return true;
+        }
+
         false
     }
 
@@ -101,6 +109,28 @@ impl Cluster {
             _ => false,
         }
     }
+
+    fn has_emoji_modifier_base(&self) -> bool {
+        let mut chars = self.text.chars().rev();
+        let Some(last) = chars.next() else {
+            return false;
+        };
+        let base = if last == '\u{FE0F}' {
+            let Some(previous) = chars.next() else {
+                return false;
+            };
+            previous
+        } else {
+            last
+        };
+        is_emoji_modifier_base(base)
+    }
+}
+
+fn is_emoji_modifier_base(ch: char) -> bool {
+    !is_emoji_modifier(ch)
+        && !is_regional_indicator(ch)
+        && matches!(ch as u32, 0x1F000..=0x1FAFF | 0x2600..=0x27BF)
 }
 
 /// An intern table that assigns stable `u32` identifiers to clusters.

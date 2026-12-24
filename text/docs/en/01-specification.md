@@ -14,9 +14,9 @@ explicit re-exports).
 | Path | Responsibility | Public items |
 |---|---|---|
 | `utf8.rs` | Byte-at-a-time UTF-8 decoding | `Utf8Decoder`, `Utf8Step` |
-| `width.rs` | Scalar width classification | `char_width`, `is_zero_width`, `is_regional_indicator` |
+| `width.rs` | Scalar width/class predicates | `char_width`, `is_zero_width`, `is_emoji_modifier`, `is_regional_indicator` |
 | `cluster.rs` | Cluster assembly and interning | `Cluster`, `ClusterTable` |
-| `tables/width.rs` | Static sorted width ranges | private; internal test only |
+| `tables/width.rs` | Static sorted width ranges | private; internal tests only |
 
 `tables/mod.rs` is wiring only; `tables/width.rs` holds pinned, sorted,
 non-overlapping `ZERO_WIDTH_RANGES` and `WIDE_RANGES`.
@@ -37,13 +37,14 @@ non-overlapping `ZERO_WIDTH_RANGES` and `WIDE_RANGES`.
   Zero width wins (`is_zero_width`), then `WIDE_RANGES` gives `2`, else `1`.
   `is_zero_width(c)` is true for controls (`char::is_control`) or zero-width
   ranges (combining marks, format characters, variation selectors, ZWJ, bidi
-  controls). `is_regional_indicator` matches `U+1F1E6..=U+1F1FF`. Lookup uses
-  binary search over static tables.
-- **`Cluster`** (`cluster.rs:29-104`): `new(ch)` stores one scalar; a standalone
+  controls, keycap U+20E3, tags U+E0000..=E007F). `is_emoji_modifier` matches
+  skin-tone modifiers `U+1F3FB..=U+1F3FF` (kept as width-2 scalars);
+  `is_regional_indicator` matches `U+1F1E6..=U+1F1FF`. Lookup is binary search.
+- **`Cluster`** (`cluster.rs:31-132`): `new(ch)` stores one scalar; a standalone
   zero-width scalar gets width `1`, otherwise `char_width(ch)`. Accessors
   `text() -> &str`, `width() -> u8`; `try_push(ch) -> bool` extends the cluster
   or returns `false` leaving it unchanged.
-- **`ClusterTable`** (`cluster.rs:108-159`): `new()` / `Default`; `try_intern`
+- **`ClusterTable`** (`cluster.rs:138-189`): `new()` / `Default`; `try_intern`
   and `intern` deduplicate by cluster text and assign sequential `u32` ids from
   `0`; `get(id) -> Option<&Cluster>`, `len()`, `is_empty()`. `try_intern`
   returns `ProtocolError` with `ErrorCode::LimitExceeded` if the `u32` id space
@@ -53,21 +54,35 @@ non-overlapping `ZERO_WIDTH_RANGES` and `WIDE_RANGES`.
 
 `try_push` is conservative, not full UAX #29:
 
-- Zero-width scalars always extend the cluster; `U+FE0F` (VS16) raises width `1`
-  to `2`.
+- Zero-width scalars always extend the cluster: combining marks, formats, tags,
+  keycap U+20E3, VS15, and VS16. VS16 raises width `1` to `2` and never lowers
+  width `2`; VS15 leaves width unchanged.
 - Any scalar after a trailing ZWJ (`U+200D`) extends the cluster and raises
-  width to at least `2` when that scalar is wide.
-- Exactly two regional indicators form one width-2 cluster; a third is rejected.
+  width to at least `2` when that scalar is wide (families, professions, and a
+  modifier after ZWJ).
+- Emoji skin-tone modifiers extend an emoji-capable base: the last scalar
+  (skipping one trailing VS16) must lie in `U+1F000..=U+1FAFF` or
+  `U+2600..=U+27BF`, and must not itself be a modifier or regional indicator.
+  Width becomes `2`; a directly repeated modifier is rejected, as are ASCII,
+  Latin, control, and CJK bases (`a🏽` is rejected).
+- Keycaps join `base + VS16 + U+20E3` at width `2`; bare `base + U+20E3` stays
+  width `1`. Tag flags join zero-width tag scalars and keep width `2`. Exactly
+  two regional indicators form one width-2 cluster; a third is rejected.
 - Anything else is rejected without modifying the cluster.
-- `MAX_CLUSTER_BYTES = 64` (`cluster.rs:25`) caps one cluster's UTF-8 length; a
+- `MAX_CLUSTER_BYTES = 64` (`cluster.rs:27`) caps one cluster's UTF-8 length; a
   push that would exceed 64 bytes is rejected before mutation.
 
 ## Invariants, non-goals, boundaries
 
 - Width tables are sorted by start and non-overlapping, enforced by
-  `tables/width.rs::tests::tables_are_sorted_and_disjoint`.
+  `tables/width.rs::tests::tables_are_sorted_and_disjoint`, plus coverage tests
+  for keycap/tag/format zero-width scalars and wide modifiers.
 - No panics, `unwrap`, or `unsafe` in library code; clusters and tables are
-  bounded.
-- Non-goals: full grapheme segmentation, normalization, bidi, locale-dependent
+  bounded. Deterministic integration tests check decoder split invariance and
+  bounded cluster pushes/rejections without third-party crates.
+- Non-goals: full UAX #29 segmentation, normalization, bidi, locale-dependent
   widths, widths above 2, width-table generation scripts, and terminal policy.
-  `corvnox-text` must not depend on `corvnox-vt`, kernel, renderer, or OS code.
+  Emoji-modifier base detection is a conservative block rule, not Unicode
+  property tables. `corvnox-text` must not depend on `corvnox-vt`, kernel,
+  renderer, or OS code. The kernel pins a git rev of this repo; the
+  meta/integration step must bump it after this repo change.

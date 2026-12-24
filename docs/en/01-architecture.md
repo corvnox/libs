@@ -16,7 +16,8 @@ dependencies.
   `#![no_std]`, no allocator, no dependencies, no I/O or policy.
 - **`corvnox-text`** (`text/src/lib.rs`): byte-at-a-time UTF-8 decoding,
   conservative scalar/range cell widths, and grapheme-like clusters with stable
-  interning. `#![no_std]` with `alloc`; depends only on `corvnox-types`.
+  interning, including emoji-modifier, keycap, tag, and ZWJ join rules.
+  `#![no_std]` with `alloc`; depends only on `corvnox-types`.
 - **`corvnox-vt`** (`vt/src/lib.rs`): a bounded, chunk-independent streaming VT
   parser that emits callbacks through `Perform`. Holds no screen state, does no
   I/O, and depends only on `corvnox-text`.
@@ -49,7 +50,8 @@ repository: `docs/en/40-standards/05-code-structure.md`):
   `ErrorCode`, `ProtocolError`, `Result<T>`, `CellPos`, `CellSize`, `PixelRect`,
   `Modifiers`.
 - `corvnox-text`: `Utf8Decoder`, `Utf8Step`, `Cluster`, `ClusterTable`,
-  `char_width`, `is_zero_width`, `is_regional_indicator`.
+  `char_width`, `is_zero_width`, `is_emoji_modifier`,
+  `is_regional_indicator`.
 - `corvnox-vt`: `Parser`, `ParserLimits`, `Params`, `Param`, `Perform`.
 
 Shared errors flow upward from `corvnox-types`; `corvnox-text` uses them for

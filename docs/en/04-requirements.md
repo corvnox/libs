@@ -5,7 +5,8 @@
 - `corvnox-types`: shared, allocation-free primitives for geometry, color,
   attributes, input modifiers, and protocol errors.
 - `corvnox-text`: incremental chunk-independent UTF-8 decoding, scalar width
-  classification from pinned tables, and bounded cluster assembly/interning.
+  classification from pinned tables (including `is_emoji_modifier`), and bounded
+  cluster assembly/interning with emoji-modifier, keycap, tag, VS, and ZWJ rules.
 - `corvnox-vt`: bounded chunk-independent streaming VT parser emitting
   `Perform` callbacks for print, execute, CSI, ESC, OSC, DCS, and APC, with
   UTF-8 recovery through `corvnox-text`.
@@ -43,6 +44,8 @@
 ## Compatibility
 
 - Edition 2024; toolchain pinned to `1.100.0`; declared MSRV `1.100`.
+- The kernel pins a git rev of this repository; the meta/integration step must
+  bump it after this repo change (the kernel is not edited here).
 - `no_std`: `corvnox-types` needs no allocator; `corvnox-text` and `corvnox-vt`
   require `alloc`.
 - Only internal path dependencies exist.
@@ -54,7 +57,8 @@
 - No DECRQCRA handling or default-off gate in `corvnox-vt`; it is an ordinary CSI
   final byte and the consumer enforces policy.
 - No full UAX #29 segmentation, normalization, bidi handling, or widths beyond
-  0/1/2 in `corvnox-text`; cluster joins are conservative.
+  0/1/2 in `corvnox-text`; cluster joins are conservative and modifier bases use
+  a documented block rule rather than exact Unicode property tables.
 - No serialization, validation helpers, or color resolution in `corvnox-types`.
 - No cargo-fuzz targets in `fuzz/`; `vt/tests/fuzz.rs` holds a deterministic
   pseudo-random chunking test.
@@ -62,9 +66,11 @@
 ## Testing and next steps
 
 - Tests: `types/tests/primitives.rs` (constructors, flags, errors, size
-  budgets); `text/tests/text.rs` (UTF-8 splits, invalid input, widths, clusters,
-  interning, 64-byte cap); `vt/tests/*.rs` (CSI, ESC, OSC, DCS, APC, UTF-8,
-  byte-wise/random chunk invariance); `tables/width.rs` (sorted/disjoint tables).
-- Next: property tests and cargo-fuzz targets for the parser and text decoder,
-  wider Unicode width/cluster coverage with tracked snapshots, golden stream
-  fixtures, and `cargo-deny`/audit jobs in CI.
+  budgets); `text/tests/{utf8,width,cluster,sequences,deterministic}.rs` (UTF-8
+  splits, invalid input, widths, emoji modifiers/keycaps/tags/VS, clusters,
+  interning, 64-byte cap, deterministic split/cluster properties);
+  `vt/tests/*.rs` (CSI, ESC, OSC, DCS, APC, UTF-8, byte-wise/random chunk
+  invariance); `tables/width.rs` (sorted/disjoint and coverage tables).
+- Next: cargo-fuzz targets for parser and text APIs, wider Unicode
+  width/cluster coverage with tracked snapshots, golden stream fixtures, and
+  `cargo-deny`/audit jobs in CI.
