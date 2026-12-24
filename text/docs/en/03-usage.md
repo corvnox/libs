@@ -36,7 +36,7 @@ the decoder.
 ## Width classification
 
 ```rust
-use corvnox_text::{char_width, is_regional_indicator, is_zero_width};
+use corvnox_text::{char_width, is_emoji_modifier, is_regional_indicator, is_zero_width};
 assert_eq!(char_width('A'), 1);
 assert_eq!(char_width('中'), 2);
 assert_eq!(char_width('Ａ'), 2);
@@ -48,6 +48,7 @@ assert!(is_zero_width('\u{0301}'));
 assert!(!is_zero_width('A'));
 assert!(is_regional_indicator('\u{1F1E6}'));
 assert!(!is_regional_indicator('A'));
+assert!(is_emoji_modifier('🏽'));
 ```
 
 ## Clusters and bounded assembly
@@ -61,6 +62,8 @@ assert_eq!((cluster.text(), cluster.width()), ("e\u{0301}", 1));
 let mut heart = Cluster::new('\u{2764}');
 assert!(heart.try_push('\u{FE0F}')); // VS16 raises width 1 to 2
 assert_eq!(heart.width(), 2);
+let mut thumb = Cluster::new('👍');
+assert!(thumb.try_push('🏽') && thumb.width() == 2 && thumb.text() == "👍🏽");
 let mut plain = Cluster::new('a');
 assert!(plain.try_push('\u{FE0E}'));
 assert!(!plain.try_push('b')); // rejected, cluster unchanged

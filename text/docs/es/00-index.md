@@ -34,11 +34,13 @@ ancho y clústeres.
 ## Estado actual
 
 Versión `0.1.0`, edición 2024, MSRV 1.100, licencia `GPL-3.0-or-later`. Las
-pruebas de `text/tests/text.rs` cubren fronteras de troceado UTF-8 y entradas
-inválidas, clasificación de ancho, unión de clústeres, pares de indicadores
-regionales, deduplicación de la tabla y el límite de 64 bytes por clúster. Una
-prueba unitaria en `text/src/tables/width.rs` verifica tablas ordenadas y
-disjuntas. El crate es pre-1.0.
+pruebas de integración en `text/tests/{utf8,width,cluster,sequences,deterministic}.rs`
+cubren fronteras de troceado UTF-8 y entradas inválidas, clasificación de ancho
+con modificadores de emoji/keycaps/etiquetas/VS, uniones de clústeres
+(combinantes, ZWJ, VS16/VS15, indicadores regionales, modificadores de emoji,
+tope de bytes), interning, invariancia de troceado y invariantes acotadas de
+clúster. Pruebas unitarias en `text/src/tables/width.rs` verifican tablas
+ordenadas/disjuntas y cobertura. El crate es pre-1.0.
 
 ## Licencia
 

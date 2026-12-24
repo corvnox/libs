@@ -31,15 +31,19 @@ cargo clippy -p corvnox-text --all-targets -- -D warnings
 
 ## Pruebas
 
-- `text/tests/text.rs` prueba decodificación multibyte en cada frontera de
+- `text/tests/utf8.rs` prueba decodificación multibyte en cada frontera de
   troceado, flujos mixtos ASCII/multibyte, entradas inválidas (bytes iniciales/
-  continuaciones/overlong/sustitutos/fuera de rango), recuperación tras
-  secuencias incompletas, anchos (ASCII, CJK, ancho completo, emoji, combinantes,
-  formato, ZWJ, VS, indicadores regionales), uniones de clústeres (combinantes,
-  ZWJ, VS16, escalares rechazados), pares de indicadores regionales,
-  deduplicación de la tabla y el tope de 64 bytes.
-- `text/src/tables/width.rs` tiene una prueba unitaria privada de tablas
-  ordenadas y disjuntas.
+  continuaciones/overlong/sustitutos/fuera de rango) y recuperación tras
+  secuencias incompletas.
+- `text/tests/width.rs` comprueba anchos ASCII/CJK/ancho completo/emoji/formato/
+  control, escalares de ancho cero de keycap/etiquetas/VS y modificadores emoji.
+- `text/tests/cluster.rs` y `text/tests/sequences.rs` cubren combinantes, ZWJ,
+  VS16/VS15, modificadores de tono de piel, keycaps, banderas de etiquetas,
+  pares de indicadores regionales, deduplicación y el tope UTF-8 de 64 bytes.
+- `text/tests/deterministic.rs` ejecuta comprobaciones deterministas tipo
+  property test de invariancia de troceado y pushes/rechazos acotados.
+- `text/src/tables/width.rs` tiene pruebas unitarias privadas de tablas
+  ordenadas/disjuntas y cobertura keycap/etiquetas/formatos/modificadores.
 - Añade pruebas de integración en `tests/*.rs` (`mod common;` solo si hace falta
   un ayudante compartido) y conserva la cabecera
   `// SPDX-License-Identifier: GPL-3.0-or-later`.

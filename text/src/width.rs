@@ -25,6 +25,12 @@ pub fn is_zero_width(c: char) -> bool {
     c.is_control() || in_ranges(ZERO_WIDTH_RANGES, c as u32)
 }
 
+/// Returns `true` for emoji skin-tone modifiers U+1F3FB..=U+1F3FF.
+#[must_use]
+pub fn is_emoji_modifier(c: char) -> bool {
+    matches!(c as u32, 0x1F3FB..=0x1F3FF)
+}
+
 /// Returns `true` for regional indicator symbols U+1F1E6..=U+1F1FF.
 #[must_use]
 pub fn is_regional_indicator(c: char) -> bool {
