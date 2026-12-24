@@ -63,6 +63,11 @@
 - Sin sanitización OSC 8/enlaces, manejo de portapapeles ni cuotas de medios.
 - Sin objetivos cargo-fuzz independientes en `fuzz/`.
 
+## Benchmarks
+
+Base con `cargo bench -p corvnox-vt` (optimizado, corrida local): `parser`
+165,31 MiB/s; decode+ancho `unicode` 69,52 MiB/s. Objetivos en `vt/benches/`.
+
 ## Pruebas y próximos pasos
 
 - `tests/csi.rs`, `escape.rs`, `osc.rs`, `dcs.rs`, `apc.rs`, `utf8.rs` cubren la
@@ -71,7 +76,6 @@
   pánicos y eventos idénticos sin trocear, byte a byte y troceados;
   `tests/common/mod.rs` aporta `RecordingSink` y ayudantes; `tests/dcs.rs` y
   `tests/apc.rs` cubren abortos de `reset`.
-- Próximos pasos: property tests y objetivos cargo-fuzz para divisiones
-  arbitrarias y límites, fixtures dorados de flujos hostiles, pruebas explícitas
-  de cada frontera de límite y registro de desviaciones conocidas en la suite de
-  regresión de seguridad.
+- Los objetivos cargo-fuzz `fuzz/fuzz_parser.rs` y `fuzz/fuzz_utf8.rs` compilan;
+  próximos pasos: correrlos con libFuzzer, property tests, fixtures hostiles,
+  pruebas explícitas de límites y registro de desviaciones conocidas.

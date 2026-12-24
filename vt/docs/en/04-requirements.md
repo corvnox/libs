@@ -59,6 +59,11 @@
 - No OSC 8/link sanitization, clipboard handling, or media quotas.
 - No standalone cargo-fuzz targets in `fuzz/`.
 
+## Benchmarks
+
+`cargo bench -p corvnox-vt` baseline (optimized, local run): `parser` 165.31
+MiB/s; `unicode` decode+width 69.52 MiB/s. Targets live in `vt/benches/`.
+
 ## Testing and next steps
 
 - `tests/csi.rs`, `escape.rs`, `osc.rs`, `dcs.rs`, `apc.rs`, `utf8.rs` cover the
@@ -67,7 +72,6 @@
   unchunked, byte-wise, and chunked delivery; `tests/common/mod.rs` provides
   `RecordingSink` and run helpers; `tests/dcs.rs` and `tests/apc.rs` cover
   `reset` aborts.
-- Next: property tests and cargo-fuzz targets for arbitrary chunk splits and
-  limits, golden hostile-stream fixtures, explicit tests for every limit
-  boundary, and tracking of known parser deviations in the security regression
-  suite.
+- `fuzz/fuzz_parser.rs` and `fuzz/fuzz_utf8.rs` cargo-fuzz targets compile;
+  next: run them under libFuzzer, add property tests, golden hostile-stream
+  fixtures, explicit limit-boundary tests, and known-deviation tracking.

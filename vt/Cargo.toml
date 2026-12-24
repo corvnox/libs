@@ -12,3 +12,11 @@ corvnox-text = { path = "../text" }
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "parser"
+harness = false
+
+[[bench]]
+name = "unicode"
+harness = false

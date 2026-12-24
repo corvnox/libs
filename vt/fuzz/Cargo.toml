@@ -1,0 +1,27 @@
+[package]
+name = "corvnox-vt-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+
+[dependencies]
+libfuzzer-sys = "0.4"
+corvnox-vt = { path = ".." }
+corvnox-text = { path = "../../text" }
+
+[[bin]]
+name = "fuzz_parser"
+path = "fuzz_parser.rs"
+doc = false
+bench = false
+
+[[bin]]
+name = "fuzz_utf8"
+path = "fuzz_utf8.rs"
+doc = false
+bench = false
