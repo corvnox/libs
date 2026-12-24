@@ -1,0 +1,14 @@
+[package]
+name = "corvnox-text"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Text policy primitives for Corvnox Terminal"
+
+[dependencies]
+corvnox-types = { path = "../types" }
+
+[lints]
+workspace = true
