@@ -28,9 +28,9 @@ impl Default for ParserLimits {
             max_subparams: 8,
             max_param_value: 65535,
             max_intermediates: 4,
-            max_osc_bytes: 65536,
+            max_osc_bytes: 4 * 1024 * 1024,
             max_dcs_bytes: 4 * 1024 * 1024,
-            max_apc_bytes: 65536,
+            max_apc_bytes: 4 * 1024 * 1024,
         }
     }
 }
