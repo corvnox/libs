@@ -13,6 +13,22 @@ corvnox-text = { path = "../text" }
 [lints]
 workspace = true
 
+[[test]]
+name = "apc"
+path = "tests/apc/mod.rs"
+
+[[test]]
+name = "csi"
+path = "tests/csi/mod.rs"
+
+[[test]]
+name = "dcs"
+path = "tests/dcs/mod.rs"
+
+[[test]]
+name = "utf8"
+path = "tests/utf8/mod.rs"
+
 [[bench]]
 name = "parser"
 harness = false

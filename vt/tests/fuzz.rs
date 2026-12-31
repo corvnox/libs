@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{Event, run_bytewise, run_chunks, run_unchunked};
+use common::event::Event;
+use common::runner::{run_bytewise, run_chunks, run_unchunked};
 use corvnox_vt::ParserLimits;
 
 const ALPHABET: &[u8] = b"\x1b[]P_\\X^;:0123456789?<>=\"! mqHh\x07\x18\x1a\x7fcaf\xc3\xa9\xe2\x82\xac\xf0\x9f\x98\x80\x80\xff";
@@ -49,7 +50,7 @@ fn tight_limits() -> ParserLimits {
 
 fn feed_random_chunks(limits: ParserLimits, bytes: &[u8], rng: &mut Lcg) -> Vec<Event> {
     let mut parser = corvnox_vt::Parser::new(limits);
-    let mut sink = common::RecordingSink::default();
+    let mut sink = common::sink::RecordingSink::default();
     let mut offset = 0;
     while offset < bytes.len() {
         let remaining = bytes.len().saturating_sub(offset);

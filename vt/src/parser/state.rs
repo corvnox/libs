@@ -4,7 +4,7 @@
 
 /// States of the VT500-style streaming state machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(super) enum State {
+pub(crate) enum State {
     Ground,
     Escape,
     EscapeIntermediate,
