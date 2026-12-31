@@ -9,3 +9,7 @@ description = "Shared primitive data types for Corvnox Terminal"
 
 [lints]
 workspace = true
+
+[[test]]
+name = "primitives"
+path = "tests/primitives/mod.rs"

@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{Event, run, run_default};
+use common::event::Event;
+use common::runner::{run, run_default};
 use corvnox_vt::ParserLimits;
 
 fn esc(intermediates: Vec<u8>, final_byte: u8) -> Event {

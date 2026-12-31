@@ -12,3 +12,19 @@ corvnox-types = { path = "../types" }
 
 [lints]
 workspace = true
+
+[[test]]
+name = "cluster"
+path = "tests/cluster/mod.rs"
+
+[[test]]
+name = "deterministic"
+path = "tests/deterministic/mod.rs"
+
+[[test]]
+name = "sequences"
+path = "tests/sequences/mod.rs"
+
+[[test]]
+name = "utf8"
+path = "tests/utf8/mod.rs"

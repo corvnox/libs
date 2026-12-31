@@ -2,7 +2,8 @@
 
 mod common;
 
-use common::{Event, run, run_default};
+use common::event::Event;
+use common::runner::{run, run_default};
 use corvnox_vt::ParserLimits;
 
 fn osc(number: u32, payload: &[u8]) -> Event {
